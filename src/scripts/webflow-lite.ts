@@ -246,24 +246,23 @@ const pozorovatel = new IntersectionObserver(
 );
 efekty.forEach((el) => pozorovatel.observe(el));
 
-/* ---------- Homepage card stack: cards shrink to 70 % while scrolling (≥ 768 px) ---------- */
+/* ---------- Homepage card stack (≥ 768 px) ----------
+   Every card is read at the same scale (CTENI). It only shrinks to ZAKRYTO
+   while the next card slides over it, so all cards look the same size. */
 const kartyObal = $('[data-ix-karty]');
 if (kartyObal && !omezenyPohyb) {
   const karty = [1, 2, 3, 4].map((n) => $(`.layout408_card.card-${n}`, kartyObal));
-  // [start %, end %] of the scroll progress during which each card goes from scale 1 to 0.7
-  const useky: [number, number][] = [
-    [0, 20],
-    [20, 40],
-    [40, 60],
-    [60, 100],
-  ];
-  const aktualni = [1, 1, 1, 1];
+  const CTENI = 0.9;
+  const ZAKRYTO = 0.8;
+  const aktualni = [CTENI, CTENI, CTENI, CTENI];
   let bezi = false;
 
-  const cil = (progres: number, [od, do_]: [number, number]): number => {
-    if (progres <= od) return 1;
-    if (progres >= do_) return 0.7;
-    return 1 - (0.3 * (progres - od)) / (do_ - od);
+  // 0 = next card is still below the screen, 1 = next card is fully stuck on top
+  const zakryti = (dalsi: HTMLElement | null | undefined, vh: number): number => {
+    if (!dalsi) return 0;
+    const lepi = parseFloat(getComputedStyle(dalsi).top) || 0;
+    const t = (vh - dalsi.getBoundingClientRect().top) / Math.max(1, vh - lepi);
+    return Math.min(1, Math.max(0, t));
   };
 
   const krok = (): void => {
@@ -272,14 +271,11 @@ if (kartyObal && !omezenyPohyb) {
       bezi = false;
       return;
     }
-    const r = kartyObal.getBoundingClientRect();
     const vh = window.innerHeight;
-    const progres = Math.min(100, Math.max(0, ((vh - r.top) / (vh + r.height)) * 100));
     let pohyb = false;
     karty.forEach((k, i) => {
-      const usek = useky[i];
-      if (!k || !usek) return;
-      const c = cil(progres, usek);
+      if (!k) return;
+      const c = CTENI - (CTENI - ZAKRYTO) * zakryti(karty[i + 1], vh);
       const a = aktualni[i] ?? 1;
       // smoothing 50 (as in the original interaction)
       const n = a + (c - a) * 0.5;
