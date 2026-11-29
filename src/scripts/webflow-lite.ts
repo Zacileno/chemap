@@ -257,10 +257,14 @@ if (kartyObal && !omezenyPohyb) {
   const aktualni = [CTENI, CTENI, CTENI, CTENI];
   let bezi = false;
 
-  // 0 = next card is still below the screen, 1 = next card is fully stuck on top
+  // The last card shrinks while the following section scrolls over it.
+  const dalsiSekce = kartyObal.closest('.section_layout408')?.nextElementSibling as HTMLElement | null;
+  const posledni = karty[karty.length - 1];
+
+  // 0 = next element is still below the screen, 1 = it has reached the card's sticky top
   const zakryti = (dalsi: HTMLElement | null | undefined, vh: number): number => {
     if (!dalsi) return 0;
-    const lepi = parseFloat(getComputedStyle(dalsi).top) || 0;
+    const lepi = parseFloat(getComputedStyle(dalsi === dalsiSekce && posledni ? posledni : dalsi).top) || 0;
     const t = (vh - dalsi.getBoundingClientRect().top) / Math.max(1, vh - lepi);
     return Math.min(1, Math.max(0, t));
   };
@@ -275,7 +279,7 @@ if (kartyObal && !omezenyPohyb) {
     let pohyb = false;
     karty.forEach((k, i) => {
       if (!k) return;
-      const c = CTENI - (CTENI - ZAKRYTO) * zakryti(karty[i + 1], vh);
+      const c = CTENI - (CTENI - ZAKRYTO) * zakryti(karty[i + 1] ?? dalsiSekce, vh);
       const a = aktualni[i] ?? 1;
       // smoothing 50 (as in the original interaction)
       const n = a + (c - a) * 0.5;
