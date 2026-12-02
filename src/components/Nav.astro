@@ -1,5 +1,6 @@
 ---
 import { kategorie, TELEFON, TELEFON_HREF } from '../data/katalog';
+import { nastaveni } from '../data/obsah';
 
 const cesta = Astro.url.pathname.replace(/\/$/, '') || '/';
 const aktualni = (href: string): boolean => href === cesta;
@@ -17,11 +18,11 @@ const aktualni = (href: string): boolean => href === cesta;
       />
     </a>
     <nav role="navigation" class="navbar2_menu is-page-height-tablet w-nav-menu" data-nav-menu>
-      <a href="/" aria-current={aktualni('/') ? 'page' : undefined} class:list={['navbar2_link w-nav-link', { 'w--current': aktualni('/') }]}>Úvod</a>
+      <a href="/" aria-current={aktualni('/') ? 'page' : undefined} class:list={['navbar2_link w-nav-link', { 'w--current': aktualni('/') }]}>{nastaveni.menuUvod}</a>
       <div data-delay="200" data-hover="true" class="navbar2_menu-dropdown w-dropdown" data-dropdown>
         <div class="navbar2_dropdwn-toggle w-dropdown-toggle" data-dropdown-toggle>
           <a href="/katalog" aria-current={aktualni('/katalog') ? 'page' : undefined} class:list={['w-inline-block', { 'w--current': aktualni('/katalog') }]}
-            ><div>katalog produktů</div></a
+            ><div>{nastaveni.menuKatalog}</div></a
           >
           <div class="dropdown-chevron w-embed">
             <svg width=" 100%" height=" 100%" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -47,7 +48,7 @@ const aktualni = (href: string): boolean => href === cesta;
         </nav>
       </div>
       <a href="/kontakty" aria-current={aktualni('/kontakty') ? 'page' : undefined} class:list={['navbar2_link w-nav-link', { 'w--current': aktualni('/kontakty') }]}
-        >Kontakty</a
+        >{nastaveni.menuKontakty}</a
       >
     </nav>
     <div id="w-node-b38970d8-8019-6622-aca8-d80d9205cc77-9205cc5a" class="navbar2_button-wrapper">

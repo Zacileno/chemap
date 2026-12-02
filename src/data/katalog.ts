@@ -1,4 +1,8 @@
 import produktyRaw from './produkty.json';
+import popisy from './popisy.json';
+import { formatovanyHtml, obrazekUrl, sanity, type PtBlok } from '../lib/sanity';
+import { nastaveni, telefonHref } from './obsah';
+import type { Seo } from './vychozi';
 
 export type KategorieSlug =
   | 'disperze'
@@ -21,6 +25,7 @@ export interface Kategorie {
   /** Large wheel icon and its hover variant. */
   ikonaKolo: string;
   ikonaKoloHover: string;
+  seo?: Seo;
 }
 
 export interface Udaj {
@@ -47,7 +52,8 @@ export interface Produkt {
   kategorie: KategorieSlug;
   /** All categories the product is listed in, main one first. */
   vsechnyKategorie: KategorieSlug[];
-  popis: string[];
+  /** Description as HTML (same markup as the original site). */
+  popisHtml: string;
   zakladniUdaje: Udaj[];
   baleni: Baleni[];
   soubory: Soubor[];
@@ -55,10 +61,11 @@ export interface Produkt {
   foto: string;
   /** Smaller version for product cards. */
   fotoMala: string;
+  seo?: Seo;
 }
 
 /** Category order as in the original menu. */
-export const kategorie: readonly Kategorie[] = [
+const kategorieZKodu: readonly Kategorie[] = [
   {
     slug: 'disperze',
     nazev: 'Disperze',
@@ -245,7 +252,7 @@ interface RawProdukt {
   soubory: { nazev: string; soubor: string }[];
 }
 
-const kategorieSlugs = new Set<string>(kategorie.map((k) => k.slug));
+const kategorieSlugs = new Set<string>(kategorieZKodu.map((k) => k.slug));
 
 function isKategorieSlug(value: string): value is KategorieSlug {
   return kategorieSlugs.has(value);
@@ -267,7 +274,7 @@ function prevest(raw: RawProdukt): Produkt {
     nazev: raw.nazev,
     kategorie: raw.kategorie,
     vsechnyKategorie: [raw.kategorie, ...(dalsiKategorie[raw.slug] ?? [])],
-    popis: raw.popis.filter((p) => p.trim() !== ''),
+    popisHtml: (popisy as Record<string, string>)[raw.slug] ?? '',
     zakladniUdaje: raw.zakladni_udaje.filter((u) => u.hodnota.trim() !== ''),
     baleni: raw.baleni.filter((b) => [b.obal, b.objem, b.mnozstvi].some((v) => v.trim() !== '')),
     soubory: raw.soubory.map((s) => ({ nazev: s.nazev, url: souborUrl(s.soubor) })),
@@ -278,9 +285,118 @@ function prevest(raw: RawProdukt): Produkt {
 
 const poradiIndex = new Map(poradi.map((slug, i) => [slug, i]));
 
-export const produkty: readonly Produkt[] = (produktyRaw as RawProdukt[])
+/** Catalogue as it was before the Sanity admin (also used to pre-fill Sanity). */
+export const produktyZKodu: readonly Produkt[] = (produktyRaw as RawProdukt[])
   .map(prevest)
   .sort((a, b) => (poradiIndex.get(a.slug) ?? 999) - (poradiIndex.get(b.slug) ?? 999));
+export { kategorieZKodu, poradi as poradiZKodu };
+
+/** Photo of a new product without its own photo: the usual photo of its category. */
+const FOTO_KATEGORIE: Record<KategorieSlug, string> = {
+  disperze: '6856801df27d2778d3d63042',
+  'produkty-pro-slevarenstvi': '6856a7a0a135f9b5002a5881',
+  'produkty-pro-cistirny': '68569aa219218688babf52a0',
+  'lepidla-na-drevo': '6856815f9a98b523cd4c0439',
+  'organicka-rozpoustedla': '685682d3360005d389c92139',
+  'sorbenty-a-filtrace': '686be44cc7ffba771180533f',
+  'ostatni-chemie': '6856986d42eec3690b0798b4',
+};
+
+/* ---------- Content from the Sanity admin ---------- */
+
+interface SanityKategorie {
+  klic: string;
+  nazev?: string;
+  perex?: string;
+  seo?: Seo;
+}
+
+interface SanityProdukt {
+  nazev: string;
+  slug: string;
+  kategorie?: string;
+  dalsi?: (string | null)[] | null;
+  poradi?: number | null;
+  popis?: PtBlok[] | null;
+  zakladniUdaje?: Record<string, string | null> | null;
+  baleni?: { obal?: string | null; objem?: string | null; mnozstvi?: string | null }[] | null;
+  soubory?: { typ?: string | null; url?: string | null; puvodniUrl?: string | null }[] | null;
+  foto?: string | null;
+  puvodniFoto?: string | null;
+  seo?: Seo | null;
+}
+
+const zeSanity = await sanity.fetch<{ kategorie: SanityKategorie[]; produkty: SanityProdukt[] }>(`{
+  "kategorie": *[_type == "kategorie" && defined(klic)]{ klic, nazev, perex, seo },
+  "produkty": *[_type == "produkt" && defined(slug.current) && defined(nazev)] | order(coalesce(poradi, 99999) asc, nazev asc){
+    nazev, "slug": slug.current, "kategorie": hlavniKategorie->klic, "dalsi": dalsiKategorie[]->klic, poradi,
+    popis, zakladniUdaje, baleni, "soubory": soubory[]{ typ, "url": soubor.asset->url, puvodniUrl },
+    "foto": foto.asset->url, puvodniFoto, seo
+  }
+}`);
+
+export const kategorie: readonly Kategorie[] = kategorieZKodu.map((k) => {
+  const s = zeSanity.kategorie.find((x) => x.klic === k.slug);
+  return {
+    ...k,
+    nazev: s?.nazev?.trim() || k.nazev,
+    perex: s?.perex?.trim() || k.perex,
+    seo: s?.seo ?? undefined,
+  };
+});
+
+/** Labels of the basic data rows as shown on the site. */
+const NAZVY_UDAJU: Record<string, string> = {
+  adr: 'ADR',
+  es: 'ES',
+  un: 'UN',
+  cas: 'CAS',
+  koncentrace: 'Concentrate (%)',
+  indexoveCislo: 'Indexové číslo',
+  velikostCastic: 'Velikost částic',
+};
+
+function zeSanityProdukt(s: SanityProdukt): Produkt | null {
+  if (!s.kategorie || !isKategorieSlug(s.kategorie)) return null;
+  const hlavni = s.kategorie;
+  const dalsi = (s.dalsi ?? []).filter((d): d is KategorieSlug => typeof d === 'string' && isKategorieSlug(d) && d !== hlavni);
+  const vychoziFoto = `/img/orig/produkt-${FOTO_KATEGORIE[hlavni]}`;
+  const [foto, fotoMala] = s.foto
+    ? [obrazekUrl(s.foto, 1536), obrazekUrl(s.foto, 500)]
+    : s.puvodniFoto
+      ? fotoProduktuZCesty(s.puvodniFoto)
+      : [`${vychoziFoto}.webp`, `${vychoziFoto}-500.webp`];
+  return {
+    slug: s.slug,
+    nazev: s.nazev,
+    kategorie: hlavni,
+    vsechnyKategorie: [hlavni, ...new Set(dalsi)],
+    popisHtml: formatovanyHtml(s.popis),
+    zakladniUdaje: Object.entries(NAZVY_UDAJU)
+      .map(([klic, nazev]) => ({ nazev, hodnota: s.zakladniUdaje?.[klic]?.trim() ?? '' }))
+      .filter((u) => u.hodnota !== ''),
+    baleni: (s.baleni ?? [])
+      .map((b) => ({ obal: b.obal?.trim() ?? '', objem: b.objem?.trim() ?? '', mnozstvi: b.mnozstvi?.trim() ?? '' }))
+      .filter((b) => b.obal || b.objem || b.mnozstvi),
+    soubory: (s.soubory ?? [])
+      .map((f) => ({ nazev: f.typ ?? '', url: f.url ?? f.puvodniUrl ?? '' }))
+      .filter((f) => f.nazev && f.url),
+    foto,
+    fotoMala,
+    seo: s.seo ?? undefined,
+  };
+}
+
+/** "/img/orig/produkt-x.webp" -> [big, small] as the original files are named. */
+function fotoProduktuZCesty(cesta: string): readonly [string, string] {
+  if (cesta === '/img/chemap-sudy-160kg.webp') return [cesta, '/img/chemap-sudy-160kg-600.webp'];
+  return [cesta, cesta.replace(/\.webp$/, '-500.webp')];
+}
+
+const produktyZeSanity = zeSanity.produkty.map(zeSanityProdukt).filter((p): p is Produkt => p !== null);
+
+/** Products from the admin; until the admin is filled, the original catalogue. */
+export const produkty: readonly Produkt[] = produktyZeSanity.length > 0 ? produktyZeSanity : produktyZKodu;
 
 export function najdiKategorii(slug: KategorieSlug): Kategorie {
   const k = kategorie.find((x) => x.slug === slug);
@@ -292,5 +408,5 @@ export function produktyVKategorii(slug: KategorieSlug): Produkt[] {
   return produkty.filter((p) => p.vsechnyKategorie.includes(slug));
 }
 
-export const TELEFON = '603 823 916';
-export const TELEFON_HREF = 'tel:+420603823916';
+export const TELEFON = nastaveni.telefon;
+export const TELEFON_HREF = telefonHref(nastaveni.telefon);

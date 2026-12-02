@@ -1,9 +1,11 @@
 ---
+import { nastaveni } from '../data/obsah';
+
 const cesta = Astro.url.pathname.replace(/\/$/, '') || '/';
 const odkazy = [
-  { href: '/', text: 'úvod' },
-  { href: '/katalog', text: 'katalog produktů' },
-  { href: '/kontakty', text: 'kontakty' },
+  { href: '/', text: nastaveni.patickaUvod },
+  { href: '/katalog', text: nastaveni.patickaKatalog },
+  { href: '/kontakty', text: nastaveni.patickaKontakty },
 ];
 const rok = new Date().getFullYear();
 ---
@@ -33,7 +35,7 @@ const rok = new Date().getFullYear();
         <div class="padding-top padding-medium">
           <div class="w-layout-grid footer4_bottom-wrapper">
             <div class="w-embed w-script">
-              <p>© <span data-rok>{rok}</span> Všechna práva vyhrazena | CHEMAP, spol. s r.o. | Dašice</p>
+              <p>© <span data-rok>{rok}</span> {nastaveni.patickaText}</p>
             </div>
           </div>
         </div>

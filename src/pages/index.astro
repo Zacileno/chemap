@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { kategorie } from '../data/katalog';
-import { seoStranky } from '../data/seo';
+import { nastaveni, uvod } from '../data/obsah';
+import { escapeHtml, zvyrazneniHtml } from '../lib/sanity';
 import heroIkony from '../styles/hero-ikony.css?raw';
 
 /** Grid ids of the original layout (the original CSS positions these items by id). */
@@ -16,60 +17,25 @@ const idObrazkuVpravo: Record<number, string> = {
   3: 'w-node-_09682d5d-dc7d-3e26-f807-a3a9c85e14bb-90f71737',
 };
 
-const vyhody = [
-  'Česká firma',
-  'Technická podpora a konzultace',
-  'Dodání zboží do druhého dne',
-  'Laboratorní zkoušky u nás i u zákazníka',
-];
+const { vyhody } = uvod;
 
 const sipka =
   'M21.84 10.11c-1.54-.84-3.57-2-5.72-3.25C12 4.49 7.37 1.82 4.1.22A2.15 2.15 0 0 0 1 2.14v19.72A2.15 2.15 0 0 0 3.16 24a2.12 2.12 0 0 0 .94-.22c3.28-1.6 7.93-4.28 12-6.64 2.14-1.24 4.17-2.4 5.71-3.25a2.12 2.12 0 0 0 0-3.79Z';
 
-interface Karta {
-  nadpis: string;
-  text: string;
-  obrazek: string;
-  vpravo: boolean;
-}
-
-const karty: Karta[] = [
-  {
-    nadpis: 'Organická rozpouštědla',
-    text: 'Organická rozpouštědla se používají pro výrobu nátěrových hmot, lepidel i v textilním průmyslu. Zajišťují správnou konzistenci, přilnavost i efektivní aplikaci. Vyberte si z naší nabídky kvalitních chemických přípravků.',
-    obrazek: '/img/orig/adobestock-391098044.jpg',
-    vpravo: false,
-  },
-  {
-    nadpis: 'Akrylátové a vinylacetátové disperze',
-    text: 'Akrylátové a vinylacetátové disperze nachází široké uplatnění v průmyslu – od výroby nátěrových hmot, lepidel a tmelů až po penetrace, šlichtování textilií a výrobu přípravků zamezujících okus stromků zvěří. Získejte vynikající výsledky s našimi produkty.',
-    obrazek: '/img/orig/adobestock-406500817.jpg',
-    vpravo: true,
-  },
-  {
-    nadpis: 'Slévárenské přípravky',
-    text: 'Slévárenské přípravky jsou nezbytné pro nátěry forem a jader a také separaci a ředění slévárenských nátěrů, kde zajišťují hladký povrch odlitků, minimalizují vady a usnadňují proces odformování. Nabízíme kvalitní produkty, které přispívají k vyšší efektivitě a přesnosti výroby.',
-    obrazek: '/img/orig/adobestock-394691591.jpg',
-    vpravo: false,
-  },
-  {
-    nadpis: 'Čistírenská rozpouštědla',
-    text: 'Čistírenská rozpouštědla jsou ideální pro standardní i ekologické čištění oděvů, kde efektivně odstraňují nečistoty, oleje a tuky, aniž by poškodily textilní materiály. Prohlédněte si naši nabídku rozpouštědel pro profesionální a ekologicky šetrné čištění.',
-    obrazek: '/img/orig/adobestock-376908974.jpg',
-    vpravo: true,
-  },
-];
+const karty = uvod.karty.map((k, i) => ({ ...k, vpravo: i % 2 === 1 }));
+const oNasOdstavce = uvod.oNasText
+  .split(/\n\s*\n/)
+  .map((o) => escapeHtml(o.trim()).replace(/\n/g, '<br>'))
+  .filter(Boolean);
 ---
 
-<Base title={seoStranky.uvod.title} description={seoStranky.uvod.description} bodyClass="body">
+<Base title={uvod.seo.title ?? ''} description={uvod.seo.description ?? ''} bodyClass="body">
   <style is:inline set:html={heroIkony}></style>
   <section id="hero" class="section">
     <div class="div-block-24">
       <div class="div-block">
-        <h1 data-ix="grow" data-ix-delay="400" style="opacity:0" class="heading-style-h1">
-          Přední český <span class="text-span-3">výrobce a distributor</span> chemických látek a přípravků
-        </h1>
-        <p data-ix="grow" data-ix-delay="1000" style="opacity:0" class="text-size-medium">Zákazníky máme na prvním místě už téměř 30 let</p>
+        <h1 data-ix="grow" data-ix-delay="400" style="opacity:0" class="heading-style-h1" set:html={zvyrazneniHtml(uvod.heroNadpis, 'text-span-3')} />
+        <p data-ix="grow" data-ix-delay="1000" style="opacity:0" class="text-size-medium">{uvod.heroPodnadpis}</p>
         <div data-ix="grow" data-ix-delay="1600" style="opacity:0" class="layout16_item-list">
           {
             vyhody.map((v, i) => (
@@ -90,7 +56,7 @@ const karty: Karta[] = [
         </div>
         <div class="margin-top margin-medium">
           <div class="button-group">
-            <a data-ix="grow" data-ix-delay="2200" style="opacity:0" href="/katalog" class="button-2 w-button">katalog produktů</a>
+            <a data-ix="grow" data-ix-delay="2200" style="opacity:0" href="/katalog" class="button-2 w-button">{nastaveni.tlacitkoKatalog}</a>
           </div>
         </div>
       </div>
@@ -107,7 +73,7 @@ const karty: Karta[] = [
             ))
           }
           <div class="center-text main-text">
-            <p class="paragraph-2">Vyberte, co vás zajímá</p>
+            <p class="paragraph-2">{uvod.koloText}</p>
           </div>
           {
             kategorie.map((k) => (
@@ -129,9 +95,7 @@ const karty: Karta[] = [
             <div class="text-align-center">
               <div class="max-width-large align-center">
                 <div class="margin-bottom margin-small">
-                  <h2 data-ix="grow" data-ix-delay="0" style="opacity:0" class="heading-style-h2">
-                    Široký výběr produktů pro vaše <span class="text-span-2">efektivní podnikání</span>
-                  </h2>
+                  <h2 data-ix="grow" data-ix-delay="0" style="opacity:0" class="heading-style-h2" set:html={zvyrazneniHtml(uvod.sortimentNadpis, 'text-span-2')} />
                 </div>
               </div>
             </div>
@@ -154,7 +118,7 @@ const karty: Karta[] = [
                     </div>
                     <div class="margin-top margin-medium">
                       <div class="button-group">
-                        <a href="/katalog" class="button w-button">katalog produktů</a>
+                        <a href="/katalog" class="button w-button">{nastaveni.tlacitkoKatalog}</a>
                       </div>
                     </div>
                   </div>
@@ -175,23 +139,15 @@ const karty: Karta[] = [
     <div class="w-layout-grid header36_component-2">
       <div id="w-node-bf291484-8742-4f9a-9d45-18fdc2c6714e-90f71737" data-ix="grow" data-ix-delay="0" data-ix-offset="25" style="opacity:0" class="header36_content-2">
         <div class="margin-bottom margin-small">
-          <h1 class="heading-style-h1-2"><span class="text-span-4">O nás:</span> česká firma s tradicí</h1>
+          <h1 class="heading-style-h1-2" set:html={zvyrazneniHtml(uvod.oNasNadpis, 'text-span-4')} />
         </div>
-        <p class="text-size-medium-2">
-          Jsme ryze česká firma s vlastním kapitálem, která sídlí v Dašicích. Už od roku 1997 pomáháme našim zákazníkům v České republice najít ideální
-          řešení na míru pro jejich výrobu. Klademe důraz na kvalitu dodávek – jakost zboží, obalů, formální kompletnost dodávek a jejich bezchybné
-          logistické zajištění. Jsme v souladu s požadavky norem EN ISO 9001:2008 a ISO 9001:2015, přestože již nejsme držiteli certifikace. Při
-          doručování nebezpečného zboží dodržujeme pravidla ADR a využíváme k tomu vlastní dopravní prostředky.<br /><br />Díky našim dlouholetým
-          zkušenostem nabízíme zákazníkům nejen kvalitní produkty, ale i technickou podporu a konzultace. V rámci naší politiky se snažíme maximálně
-          uspokojit požadavky a potřeby našich odběratelů, stejně tak našich zaměstnanců a ostatních zainteresovaných stran a budujeme dlouhodobé a
-          vzájemně prospěšné vztahy.<br />
-        </p>
+        <p class="text-size-medium-2" set:html={`${oNasOdstavce.join('<br><br>')}<br>`} />
         <div class="margin-top margin-medium">
-          <div class="button-group"><a href="/katalog" class="button-2 w-button">katalog produktů</a></div>
+          <div class="button-group"><a href="/katalog" class="button-2 w-button">{nastaveni.tlacitkoKatalog}</a></div>
         </div>
       </div>
       <div data-ix="slide-right" data-ix-delay="1000" data-ix-offset="25" style="opacity:0" class="header36_image-wrapper-2">
-        <img src="/img/orig/adobestock-1057381803.jpg" alt="Laboratorní baňka se žlutou kapalinou" class="header36_image" />
+        <img src={uvod.oNasObrazek} alt={uvod.oNasObrazekPopis} class="header36_image" />
       </div>
     </div>
   </header>

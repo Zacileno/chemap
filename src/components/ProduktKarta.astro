@@ -10,14 +10,13 @@ interface Props {
 
 const { produkt, sIkonami = false } = Astro.props;
 const kategorie = produkt.vsechnyKategorie.map(najdiKategorii);
-const nazevSoboru = (url: string): string => url.replace(/-500\.webp$/, '.webp');
 ---
 
 <div role="listitem" class:list={[sIkonami ? 'collection-item w-dyn-item' : 'w-dyn-item']}>
   <a href={`/produkty/${produkt.slug}`} class="product-archive w-inline-block" data-hover-zluta>
     <img
       src={produkt.fotoMala}
-      srcset={`${produkt.fotoMala} 500w, ${nazevSoboru(produkt.fotoMala)} 1536w`}
+      srcset={`${produkt.fotoMala} 500w, ${produkt.foto} 1536w`}
       sizes="(max-width: 479px) 92vw, (max-width: 767px) 45vw, (max-width: 991px) 30vw, 22vw"
       loading="lazy"
       alt=""

@@ -2,21 +2,21 @@
 import Base from '../layouts/Base.astro';
 import ProduktKarta from '../components/ProduktKarta.astro';
 import { produkty } from '../data/katalog';
-import { seoStranky } from '../data/seo';
+import { katalogStranka } from '../data/obsah';
 
 const NA_STRANKU = 16;
 ---
 
 <Base
-  title={seoStranky.katalog.title}
-  description={seoStranky.katalog.description}
+  title={katalogStranka.seo.title ?? ''}
+  description={katalogStranka.seo.description ?? ''}
   bodyClass="body-5"
   drobecky={[{ nazev: 'Katalog produktů', cesta: '/katalog' }]}
 >
   <section class="section kontakty">
     <div class="div-block kontakty">
-      <h1 class="heading-style-h1 kontakty center">katalog produktů</h1>
-      <p class="text-size-medium kontakty">Máte dotazy, připomínky anebo zájem o naše služby? Neváhejte nás kontaktovat!</p>
+      <h1 class="heading-style-h1 kontakty center">{katalogStranka.nadpis}</h1>
+      <p class="text-size-medium kontakty">{katalogStranka.perex}</p>
     </div>
   </section>
   <section class="section-4">
@@ -31,10 +31,10 @@ const NA_STRANKU = 16;
             <svg class="w-pagination-previous-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)">
               <path fill="none" stroke="currentColor" fill-rule="evenodd" d="M8 10L4 6l4-4"></path>
             </svg>
-            <div class="text-block-10 w-inline-block">Předchozí</div>
+            <div class="text-block-10 w-inline-block">{katalogStranka.predchozi}</div>
           </a>
           <a href="?54e12fa5_page=2" aria-label="Next Page" class="w-pagination-next" data-dalsi>
-            <div class="text-block-9 w-inline-block">Další</div>
+            <div class="text-block-9 w-inline-block">{katalogStranka.dalsi}</div>
             <svg class="w-pagination-next-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)">
               <path fill="none" stroke="currentColor" fill-rule="evenodd" d="M4 2l4 4-4 4"></path>
             </svg>

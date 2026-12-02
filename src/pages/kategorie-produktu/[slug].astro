@@ -5,6 +5,7 @@ import ProduktKarta from '../../components/ProduktKarta.astro';
 import { kategorie, produktyVKategorii } from '../../data/katalog';
 import type { Kategorie } from '../../data/katalog';
 import { seoKategorie } from '../../data/seo';
+import { katalogStranka } from '../../data/obsah';
 
 export const getStaticPaths = (() =>
   kategorie.map((k) => ({ params: { slug: k.slug }, props: { kat: k } }))) satisfies GetStaticPaths;
@@ -18,8 +19,8 @@ const seznam = produktyVKategorii(kat.slug);
 ---
 
 <Base
-  title={seoKategorie[kat.slug].title}
-  description={seoKategorie[kat.slug].description}
+  title={kat.seo?.title?.trim() || seoKategorie[kat.slug].title}
+  description={kat.seo?.description?.trim() || seoKategorie[kat.slug].description}
   bodyClass="body-4"
   drobecky={[
     { nazev: 'Katalog produktů', cesta: '/katalog' },
@@ -30,7 +31,7 @@ const seznam = produktyVKategorii(kat.slug);
     <div class="div-block kontakty">
       <img src={kat.ikona} loading="lazy" alt="" class="image-4" />
       <h1 class="heading-style-h1 kontakty center">{kat.nazev}</h1>
-      <p class="text-size-medium kontakty">Katalog našich produktů</p>
+      <p class="text-size-medium kontakty">{katalogStranka.kategoriePodnadpis}</p>
     </div>
   </section>
   <section class="section-3">

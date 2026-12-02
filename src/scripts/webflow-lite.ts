@@ -307,6 +307,7 @@ if (kolo) {
   const ikony = $$('.icon-item', kolo);
   const stredText = $('.center-text.main-text', kolo);
   if (stredText) {
+    const vychoziText = stredText.innerHTML;
     const polomer = 280;
     const stredX = 350;
     const stredY = 350;
@@ -349,7 +350,7 @@ if (kolo) {
       });
       ikona.addEventListener('mouseleave', () => {
         automaticky = true;
-        stredText.innerHTML = 'Vyberte, co vás zajímá';
+        stredText.innerHTML = vychoziText;
         startAutomaticky();
       });
     });
